@@ -1,3 +1,6 @@
+// Matrix code reads more clearly with indices.
+#![allow(clippy::needless_range_loop)]
+
 use plato_room::jacobi::{conservation_ratio, eigenvalues};
 use plato_room::knowledge_base::KnowledgeBase;
 use plato_room::room::Room;
