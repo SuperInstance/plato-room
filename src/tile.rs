@@ -64,29 +64,61 @@ impl Tile {
         let kind = parse_kind(&kind_str)?;
         let status_str = meta.get("status").cloned().ok_or("missing status")?;
         let status = parse_status(&status_str)?;
-        let confidence: f64 = meta.get("confidence").and_then(|s| s.parse().ok()).unwrap_or(0.0);
-        let dependencies = meta.get("dependencies")
-            .map(|s| s.split(',').map(|d| d.trim().to_string()).filter(|d| !d.is_empty()).collect())
+        // A missing confidence is 0.0. One that is present must be valid.
+        let confidence: f64 = match meta.get("confidence") {
+            None => 0.0,
+            Some(s) => s
+                .parse()
+                .ok()
+                .filter(|c| (0.0..=1.0).contains(c))
+                .ok_or_else(|| format!("confidence must be from 0 to 1, got '{s}'"))?,
+        };
+        let dependencies = meta
+            .get("dependencies")
+            .map(|s| {
+                s.split(',')
+                    .map(|d| d.trim().to_string())
+                    .filter(|d| !d.is_empty())
+                    .collect()
+            })
             .unwrap_or_default();
-        let tags = meta.get("tags")
-            .map(|s| s.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect())
+        let tags = meta
+            .get("tags")
+            .map(|s| {
+                s.split(',')
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect()
+            })
             .unwrap_or_default();
 
         let content = lines.collect::<Vec<&str>>().join("\n").trim().to_string();
 
-        Ok(Tile { id, room, kind, status, title, content, dependencies, confidence, tags })
+        Ok(Tile {
+            id,
+            room,
+            kind,
+            status,
+            title,
+            content,
+            dependencies,
+            confidence,
+            tags,
+        })
     }
 
     pub fn to_markdown(&self) -> String {
-        let deps = self.dependencies.join(", ");
-        let tags = self.tags.join(", ");
+        // A line break in a field would start a new field.
+        let one_line = |s: &str| s.replace(['\n', '\r'], " ");
+        let deps = one_line(&self.dependencies.join(", "));
+        let tags = one_line(&self.tags.join(", "));
         format!(
             "---\nid: {}\nroom: {}\nkind: {}\nstatus: {}\ntitle: {}\nconfidence: {}\ndependencies: {}\ntags: {}\n---\n{}",
-            self.id,
-            self.room,
+            one_line(&self.id),
+            one_line(&self.room),
             kind_str(&self.kind),
             status_str(&self.status),
-            self.title,
+            one_line(&self.title),
             self.confidence,
             deps,
             tags,
@@ -155,11 +187,15 @@ fn parse_yaml_simple(text: &str) -> Result<HashMap<String, String>, String> {
     let mut map = HashMap::new();
     for line in text.lines() {
         let line = line.trim();
-        if line.is_empty() { continue; }
+        if line.is_empty() {
+            continue;
+        }
         if let Some(pos) = line.find(':') {
             let key = line[..pos].trim().to_string();
             let val = line[pos + 1..].trim().to_string();
-            map.insert(key, val);
+            if map.insert(key.clone(), val).is_some() {
+                return Err(format!("'{key}' is given twice"));
+            }
         }
     }
     Ok(map)
