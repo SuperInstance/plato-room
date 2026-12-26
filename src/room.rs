@@ -13,13 +13,21 @@ impl Room {
         let dir = fs::read_dir(path).map_err(|e| format!("read_dir: {}", e))?;
         let mut tiles = Vec::new();
         let mut room_name = String::new();
+        let mut paths = Vec::new();
         for entry in dir {
             let entry = entry.map_err(|e| format!("dir entry: {}", e))?;
-            let p = entry.path();
+            paths.push(entry.path());
+        }
+        paths.sort();
+        for p in paths {
             if p.extension().map(|e| e == "md").unwrap_or(false) {
                 let md =
                     fs::read_to_string(&p).map_err(|e| format!("read {}: {}", p.display(), e))?;
-                let tile = Tile::from_markdown(&md)?;
+                let tile =
+                    Tile::from_markdown(&md).map_err(|e| format!("{}: {}", p.display(), e))?;
+                if tiles.iter().any(|t: &Tile| t.id == tile.id) {
+                    return Err(format!("{}: id \'{}\' is used twice", p.display(), tile.id));
+                }
                 if room_name.is_empty() {
                     room_name = tile.room.clone();
                 }
@@ -119,7 +127,8 @@ impl Room {
         jacobi::conservation_ratio(&graph)
     }
 
-    /// Critical tiles by eigenvector centrality (descending).
+    /// Tiles by the sum of their weights in the dependency graph, times the
+    /// largest eigenvalue (descending). This is not eigenvector centrality.
     pub fn critical_tiles(&self) -> Vec<(String, f64)> {
         let n = self.tiles.len();
         if n == 0 {
@@ -139,7 +148,7 @@ impl Room {
                 (t.id.clone(), row_sum * leading)
             })
             .collect();
-        scores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+        scores.sort_by(|a, b| b.1.total_cmp(&a.1));
         scores
     }
 

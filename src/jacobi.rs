@@ -1,14 +1,24 @@
-/// Jacobi eigenvalue decomposition for symmetric matrices.
-/// Pure Rust, no external dependencies. Converges to 1e-14.
+//! Jacobi eigenvalue decomposition for symmetric matrices.
+//! Pure Rust, no external dependencies. Converges to 1e-14.
+
+// Matrix code reads more clearly with indices.
+#![allow(clippy::needless_range_loop)]
 
 const MAX_ITER: usize = 100;
 
 /// Compute eigenvalues of a symmetric matrix via Jacobi rotations.
-/// Returns eigenvalues sorted descending.
+/// Returns eigenvalues sorted descending. A matrix that is not square, or
+/// holds a value that is not finite, gives NaN for every eigenvalue.
 pub fn eigenvalues(matrix: &[Vec<f64>]) -> Vec<f64> {
     let n = matrix.len();
     if n == 0 {
         return vec![];
+    }
+    let valid = matrix
+        .iter()
+        .all(|row| row.len() == n && row.iter().all(|x| x.is_finite()));
+    if !valid {
+        return vec![f64::NAN; n];
     }
     let mut a = matrix.to_vec();
     let mut v = identity(n);
@@ -37,11 +47,9 @@ pub fn eigenvalues(matrix: &[Vec<f64>]) -> Vec<f64> {
         let aqq = a[q][q];
         let apq = a[p][q];
 
-        let theta = if (app - aqq).abs() < 1e-30 {
-            std::f64::consts::FRAC_PI_4
-        } else {
-            0.5 * (2.0 * apq / (app - aqq)).atan()
-        };
+        // The angle that makes the (p, q) element zero. Equal diagonal
+        // elements divide by zero, which gives +-45 degrees, as it should.
+        let theta = 0.5 * (-2.0 * apq / (app - aqq)).atan();
 
         let c = theta.cos();
         let s = theta.sin();
@@ -75,7 +83,7 @@ pub fn eigenvalues(matrix: &[Vec<f64>]) -> Vec<f64> {
     }
 
     let mut eigenvals: Vec<f64> = (0..n).map(|i| a[i][i]).collect();
-    eigenvals.sort_by(|a, b| b.partial_cmp(a).unwrap());
+    eigenvals.sort_by(|a, b| b.total_cmp(a));
     eigenvals
 }
 

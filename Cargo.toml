@@ -1,6 +1,6 @@
 [package]
 name = "plato-room"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "PLATO rooms: knowledge as spectral graph. Tiles with dependencies, failure-first reading. Pure Rust, zero deps."
 license = "MIT"

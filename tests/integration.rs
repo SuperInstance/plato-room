@@ -269,7 +269,9 @@ fn test_conservation() {
         0.8,
     ));
     let cr = room.conservation();
-    assert!(cr > 0.0 && cr <= 1.0);
+    // [[1.0, 0.9], [0.9, 0.8]] has a negative eigenvalue, so the ratio is over 1.
+    let largest = (1.8 + (0.04_f64 + 4.0 * 0.81).sqrt()) / 2.0;
+    assert!((cr - largest / 1.8).abs() < 1e-9, "{cr}");
 }
 
 #[test]
@@ -416,7 +418,8 @@ fn test_missing_bridges() {
     kb.add_room(r2);
     let bridges = kb.missing_bridges();
     // Single tile rooms have zero eigenvalues -> alignment likely 0 -> bridge
-    assert!(!bridges.is_empty() || true); // edge case: 1x1 matrix CR=1.0
+    // One tile each: the spectra have the same shape, so alignment is 1.
+    assert!(bridges.is_empty());
 }
 
 #[test]
