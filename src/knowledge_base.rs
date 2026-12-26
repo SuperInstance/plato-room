@@ -30,11 +30,9 @@ impl KnowledgeBase {
             for row in &mut combined {
                 row.resize(new_size, 0.0);
             }
-            for i in 0..n {
+            for row in g.iter().take(n) {
                 let mut new_row = vec![0.0; new_size];
-                for j in 0..n {
-                    new_row[offset + j] = g[i][j];
-                }
+                new_row[offset..offset + n].copy_from_slice(row);
                 combined.push(new_row);
             }
             total_size = new_size;
