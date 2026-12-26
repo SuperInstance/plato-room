@@ -64,17 +64,42 @@ impl Tile {
         let kind = parse_kind(&kind_str)?;
         let status_str = meta.get("status").cloned().ok_or("missing status")?;
         let status = parse_status(&status_str)?;
-        let confidence: f64 = meta.get("confidence").and_then(|s| s.parse().ok()).unwrap_or(0.0);
-        let dependencies = meta.get("dependencies")
-            .map(|s| s.split(',').map(|d| d.trim().to_string()).filter(|d| !d.is_empty()).collect())
+        let confidence: f64 = meta
+            .get("confidence")
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(0.0);
+        let dependencies = meta
+            .get("dependencies")
+            .map(|s| {
+                s.split(',')
+                    .map(|d| d.trim().to_string())
+                    .filter(|d| !d.is_empty())
+                    .collect()
+            })
             .unwrap_or_default();
-        let tags = meta.get("tags")
-            .map(|s| s.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect())
+        let tags = meta
+            .get("tags")
+            .map(|s| {
+                s.split(',')
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect()
+            })
             .unwrap_or_default();
 
         let content = lines.collect::<Vec<&str>>().join("\n").trim().to_string();
 
-        Ok(Tile { id, room, kind, status, title, content, dependencies, confidence, tags })
+        Ok(Tile {
+            id,
+            room,
+            kind,
+            status,
+            title,
+            content,
+            dependencies,
+            confidence,
+            tags,
+        })
     }
 
     pub fn to_markdown(&self) -> String {
@@ -155,7 +180,9 @@ fn parse_yaml_simple(text: &str) -> Result<HashMap<String, String>, String> {
     let mut map = HashMap::new();
     for line in text.lines() {
         let line = line.trim();
-        if line.is_empty() { continue; }
+        if line.is_empty() {
+            continue;
+        }
         if let Some(pos) = line.find(':') {
             let key = line[..pos].trim().to_string();
             let val = line[pos + 1..].trim().to_string();

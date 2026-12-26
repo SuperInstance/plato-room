@@ -1,5 +1,5 @@
-use crate::room::Room;
 use crate::jacobi;
+use crate::room::Room;
 
 pub struct KnowledgeBase {
     pub rooms: Vec<Room>,
@@ -16,7 +16,9 @@ impl KnowledgeBase {
 
     /// Global conservation ratio across all rooms' dependency graphs.
     pub fn conservation(&self) -> f64 {
-        if self.rooms.is_empty() { return 0.0; }
+        if self.rooms.is_empty() {
+            return 0.0;
+        }
         let mut total_size = 0;
         let mut combined: Vec<Vec<f64>> = vec![];
         for room in &self.rooms {
@@ -37,7 +39,9 @@ impl KnowledgeBase {
             }
             total_size = new_size;
         }
-        if combined.is_empty() { return 0.0; }
+        if combined.is_empty() {
+            return 0.0;
+        }
         jacobi::conservation_ratio(&combined)
     }
 
@@ -50,7 +54,9 @@ impl KnowledgeBase {
                 let ea = jacobi::eigenvalues(&ra.dependency_graph());
                 let eb = jacobi::eigenvalues(&rb.dependency_graph());
                 let max_len = ea.len().max(eb.len());
-                if max_len == 0 { return 0.0; }
+                if max_len == 0 {
+                    return 0.0;
+                }
                 let mut dot = 0.0_f64;
                 let mut norm_a = 0.0_f64;
                 let mut norm_b = 0.0_f64;
@@ -62,7 +68,11 @@ impl KnowledgeBase {
                     norm_b += vb * vb;
                 }
                 let denom = norm_a.sqrt() * norm_b.sqrt();
-                if denom < 1e-30 { 0.0 } else { dot / denom }
+                if denom < 1e-30 {
+                    0.0
+                } else {
+                    dot / denom
+                }
             }
             _ => 0.0,
         }
@@ -84,5 +94,7 @@ impl KnowledgeBase {
 }
 
 impl Default for KnowledgeBase {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }

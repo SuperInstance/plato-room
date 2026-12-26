@@ -7,7 +7,9 @@ const MAX_ITER: usize = 100;
 /// Returns eigenvalues sorted descending.
 pub fn eigenvalues(matrix: &[Vec<f64>]) -> Vec<f64> {
     let n = matrix.len();
-    if n == 0 { return vec![]; }
+    if n == 0 {
+        return vec![];
+    }
     let mut a = matrix.to_vec();
     let mut v = identity(n);
 
@@ -80,14 +82,20 @@ pub fn eigenvalues(matrix: &[Vec<f64>]) -> Vec<f64> {
 /// Compute the conservation ratio (λ₁ / Σλᵢ) of a symmetric matrix.
 pub fn conservation_ratio(matrix: &[Vec<f64>]) -> f64 {
     let eigs = eigenvalues(matrix);
-    if eigs.is_empty() { return 0.0; }
+    if eigs.is_empty() {
+        return 0.0;
+    }
     let sum: f64 = eigs.iter().sum();
-    if sum.abs() < 1e-30 { return 0.0; }
+    if sum.abs() < 1e-30 {
+        return 0.0;
+    }
     eigs[0] / sum
 }
 
 fn identity(n: usize) -> Vec<Vec<f64>> {
     let mut m = vec![vec![0.0; n]; n];
-    for i in 0..n { m[i][i] = 1.0; }
+    for i in 0..n {
+        m[i][i] = 1.0;
+    }
     m
 }
