@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Textbook README: tile-format contract, conservation-ratio derivation (including CR > 1), eigensolver limits, near-miss routing. No API or behaviour change; invariant tests added.
+
 ## 0.2.0
 
 - Eigenvalues were wrong for many matrices (the rotation angle had the wrong sign). Numbers from `conservation`, `room_alignment` and `critical_tiles` change.
